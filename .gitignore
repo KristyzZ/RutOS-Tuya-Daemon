@@ -1,5 +1,9 @@
 *
 
 !.gitignore
+
 !tuya-sdk/
+!tuya-sdk/**
+
 !tuya-src/
+!tuya-src/**
