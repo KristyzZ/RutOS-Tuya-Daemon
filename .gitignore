@@ -1,0 +1,5 @@
+*
+
+!.gitignore
+!tuya-sdk/
+!tuya-src/
