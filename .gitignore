@@ -7,3 +7,5 @@
 
 !tuya-src/
 !tuya-src/**
+
+tuya-src/.Makefile.swp
