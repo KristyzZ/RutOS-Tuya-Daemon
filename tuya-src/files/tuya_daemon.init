@@ -1,10 +1,15 @@
 #!/bin/sh /etc/rc.common
+
 USE_PROCD=1
 
 start_service() {
     local enable
+    local product_id
+    local device_id
+    local device_secret
 
     config_load 'tuya-daemon'
+
     config_get enable system_monitor 'enable' '0'
     config_get product_id system_monitor 'product_id'
     config_get device_id system_monitor 'device_id'
@@ -12,17 +17,17 @@ start_service() {
 
     if [ "$enable" -eq 1 ]; then
         procd_open_instance
-        procd_set_param command /usr/bin/tuya
+        procd_set_param command /usr/bin/tuya-daemon
         procd_append_param command -D
         procd_append_param command -a "$product_id"
         procd_append_param command -b "$device_id"
         procd_append_param command -c "$device_secret"
-        procd_set_param command /usr/bin/tuya_daemon
-        procd_set_param pidfile /var/run/tuya.pid
-        procd_set_param file /etc/config/tuya
+        procd_set_param pidfile /var/run/tuya-daemon.pid
+        procd_set_param file /etc/config/tuya-daemon
         procd_close_instance
+    fi
 }
 
 service_triggers() {
-    procd_add_reload_trigger "tuya_daemon"
+    procd_add_reload_trigger "tuya-daemon"
 }

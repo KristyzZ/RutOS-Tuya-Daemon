@@ -40,9 +40,9 @@ define Package/tuya-src/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_DIR) $(1)/etc/config
 	$(INSTALL_DIR) $(1)/etc/init.d
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/tuya-daemon $(1)/usr/bin/
-	$(INSTALL_BIN) ./files/tuya_daemon.init $(1)/etc/init.d/tuya
-	$(INSTALL_CONF) ./files/tuya_daemon.config $(1)/etc/config/tuya
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/tuya-daemon $(1)/usr/bin/tuya-daemon
+	$(INSTALL_BIN) ./files/tuya_daemon.init $(1)/etc/init.d/tuya-daemon
+	$(INSTALL_CONF) ./files/tuya_daemon.config $(1)/etc/config/tuya-daemon
 endef
 
 $(eval $(call BuildPackage,tuya-src))
