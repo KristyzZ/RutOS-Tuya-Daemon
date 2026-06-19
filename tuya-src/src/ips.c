@@ -8,41 +8,36 @@
 #include <linux/if_link.h>
 #include <syslog.h>
 #include <errno.h>
+#include <uci.h>
+#include <stdlib.h>
 
 
 char *get_names(struct ifaddrs *ifaddr)
 {
-    char *seen_names[32];
-    int name_count = 0;
-    char *names = malloc(1024);
+    int rc = 0;
+    struct uci_context *cursor;
+    struct uci_package *config;
+    struct uci_option *option;
+    struct uci_element *e;
+    struct uci_section *section;
 
-    if (names == NULL) {
-        return NULL;
+    cursor = uci_alloc_context();
+    rc = uci_load(cursor, "network", &config);
+    if (rc != UCI_OK) {
+        uci_perror(cursor, "UCI ");
+        goto clean_up;
     }
 
-    names[0] = '\0';
-
-    for (struct ifaddrs *ifa = ifaddr; ifa != NULL; ifa = ifa->ifa_next){
-        if (ifa->ifa_addr == NULL) continue;
-        if (strcmp(ifa->ifa_name, LOOPBACK) == 0) continue;
-        
-        int found = 0;
-
-        for(int i = 0; i < name_count; i++){
-            if (strcmp(ifa->ifa_name, seen_names[i]) == 0) {
-                found = 1;
-                break;
-            }
-        }
-        
-        if (found == 0){
-            seen_names[name_count] = ifa->ifa_name;
-            name_count++;
-            strcat(names, ifa->ifa_name);
-            strcat(names, "\n");
+    uci_foreach_element(&config->sections, e) {
+        section = uci_to_section(e);
+        if (strcmp(section->type, "interface") == 0) {
+            printf("%s\n", section->e.name);
         }
     }
-    return names;
+
+    clean_up:
+        uci_free_context(cursor);
+    return rc;
 }
 
 char *get_ips(struct ifaddrs *ifaddr)

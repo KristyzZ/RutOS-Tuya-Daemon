@@ -2,7 +2,7 @@ BIN := tuya-daemon
 
 CFLAGS += -Wall -Wextra -I./includes
 LDFLAGS +=
-LDLIBS += "-llink_core -largp -lutils_modules -lblobmsg_json -lubox -lubus"
+LDLIBS += "-llink_core -largp -lutils_modules -lblobmsg_json -lubox -lubus -luci"
 
 SRC := $(wildcard *.c)
 OBJS := $(SRC:.c=.o)

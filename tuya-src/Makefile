@@ -11,7 +11,7 @@ include $(INCLUDE_DIR)/package.mk
 define Package/tuya-src
         CATEGORY:=TUYA
         TITLE:=tuya-src
-		DEPENDS:=+tuya-sdk +libubus +libubox +libblobmsg-json
+		DEPENDS:=+tuya-sdk +libubus +libubox +libblobmsg-json +libuci
 endef
 
 define Build/Prepare
@@ -29,7 +29,7 @@ define Build/Compile
 		CC="$(TARGET_CC)" \
 		CFLAGS="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS) -I$(PKG_BUILD_DIR)/includes -I$(STAGING_DIR)/usr/include/tuya -I$(STAGING_DIR)/usr/include/tuya/utils -I$(STAGING_DIR)/usr/include/tuya/interface" \
 		LDFLAGS="$(TARGET_LDFLAGS) -L$(STAGING_DIR)/usr/lib" \
-		LDLIBS="-llink_core -largp -lutils_modules -lubus -lubox -lblobmsg_json"
+		LDLIBS="-llink_core -largp -lutils_modules -lubus -lubox -lblobmsg_json -luci"
 endef
 
 define Package/tuya-src/description
