@@ -57,15 +57,11 @@ static void board_cb(struct ubus_request *req, int type, struct blob_attr *msg)
 		return;
 	}
 
-	fprintf(stderr, "MEMORY PASSED\n"); // debugging, delete later
-
     if (!tb[UPTIME]) {
 		fprintf(stderr, "No uptime data received\n");
 		rc = -1;
 		return;
 	}
-
-	fprintf(stderr, "UPTIME PASSED\n"); // debugging, delete later
 
 	blobmsg_parse(memory_policy, __MEMORY_MAX, memory, blobmsg_data(tb[MEMORY_DATA]),
 		        blobmsg_data_len(tb[MEMORY_DATA]));
