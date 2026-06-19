@@ -40,7 +40,7 @@ static const struct blobmsg_policy memory_policy[__MEMORY_MAX] = {
 
 static const struct blobmsg_policy info_policy[__INFO_MAX] = {
 	[MEMORY_DATA] = { .name = "memory", .type = BLOBMSG_TYPE_TABLE },
-    [UPTIME] = { .name = "uptime", .type = BLOBMSG_TYPE_TABLE },
+    [UPTIME] = { .name = "uptime", .type = BLOBMSG_TYPE_INT32 },
 };
 
 static void board_cb(struct ubus_request *req, int type, struct blob_attr *msg)
@@ -57,20 +57,22 @@ static void board_cb(struct ubus_request *req, int type, struct blob_attr *msg)
 		return;
 	}
 
+	fprintf(stderr, "MEMORY PASSED\n"); // debugging, delete later
+
     if (!tb[UPTIME]) {
-		fprintf(stderr, "No memory data received\n");
+		fprintf(stderr, "No uptime data received\n");
 		rc = -1;
 		return;
 	}
 
+	fprintf(stderr, "UPTIME PASSED\n"); // debugging, delete later
+
 	blobmsg_parse(memory_policy, __MEMORY_MAX, memory, blobmsg_data(tb[MEMORY_DATA]),
 		        blobmsg_data_len(tb[MEMORY_DATA]));
 
-    blobmsg_parse(info_policy, __INFO_MAX, tb, blobmsg_data(tb[UPTIME]), blobmsg_data_len(tb[UPTIME]));
-
 	sysData->total  = blobmsg_get_u64(memory[TOTAL_MEMORY]);
 	sysData->free   = blobmsg_get_u64(memory[FREE_MEMORY]);
-    sysData->uptime = blobmsg_get_u64(tb[UPTIME]);
+    sysData->uptime = blobmsg_get_u32(tb[UPTIME]);
 }
 
 int report_system_telemetry(tuya_mqtt_context_t *context)
@@ -111,7 +113,7 @@ int report_system_telemetry(tuya_mqtt_context_t *context)
             "\"total_ram\":%ld,"
             "\"free_ram\":%ld,"
             "\"uptime\":%ld,"
-            "\"cpu_usage\":%u,"
+            "\"cpu_usage\":%u"
             "}",
             totalram_mb,
             freeram_mb,
