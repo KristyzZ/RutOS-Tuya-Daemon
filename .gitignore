@@ -8,4 +8,10 @@
 !tuya-src/
 !tuya-src/**
 
+!feeds/
+!feeds/vuci/
+!feeds/vuci/vuci-app-tuya-daemon-api/
+!feeds/vuci/vuci-app-tuya-daemon-api/**
+
+
 tuya-src/.Makefile.swp

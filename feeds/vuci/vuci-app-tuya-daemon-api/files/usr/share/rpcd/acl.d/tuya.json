@@ -1,0 +1,14 @@
+{
+  "services/tuya": {
+    "description": "Tuya daemon API",
+    "read": {
+      "api": {
+        "/tuya/*": ["*"]
+      }
+    },
+    "write": {
+      "api": ["/tuya/*"]
+    },
+    "source": ["/tuya/*"]
+  }
+}

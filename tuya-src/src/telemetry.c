@@ -116,8 +116,8 @@ int report_system_telemetry(tuya_mqtt_context_t *context)
 			strcat(names, section->e.name);
 			strcat(names, "\n");
 
-			memset(memory.address, 0, sizeof(memory.address));  // ← add here
-			memory.mask = 0;                                     // ← add here
+			memset(memory.address, 0, sizeof(memory.address));
+			memory.mask = 0;
 			if (ubus_lookup_id(ctx, dest, &id) ||
 				ubus_invoke(ctx, id, "status", NULL, network_cb, &memory, 3000)) {
 				fprintf(stderr, "cannot request network info from procd\n");

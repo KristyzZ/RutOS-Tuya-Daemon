@@ -16,6 +16,7 @@ void setup_signal_handlers(void)
     signal(SIGINT,signal_handler);
     signal(SIGTERM,signal_handler);
     signal(SIGQUIT,signal_handler);
+    signal(SIGKILL,signal_handler);
 }
 
 void signal_info()
@@ -34,6 +35,11 @@ void signal_info()
     case SIGQUIT:
         printf("\nReceived SIGQUIT");
         syslog(LOG_WARNING, "signal SIGQUIT received (%d)", signal_received);
+        break;
+
+    case SIGKILL:
+        printf("\nReceived SIGKILL");
+        syslog(LOG_WARNING, "signal SIGKILL received (%d)", signal_received);
         break;
 
     default:
