@@ -14,6 +14,7 @@
 #include "cJSON.h"
 
 #include "tuya_client.h"
+#include "telemetry.h"
 
 static void on_connected(tuya_mqtt_context_t *context, void *user_data);
 static void on_disconnect(tuya_mqtt_context_t *context, void *user_data);
@@ -81,39 +82,19 @@ static void on_messages(tuya_mqtt_context_t *context, void *user_data, const tuy
     printf("\r\n");
 }
 
-static int write_log_action(cJSON* log_string)
+static int turn_on_action(cJSON *pin, cJSON *port)
 {
-    FILE *f = fopen("tmp/tuya_action.log", "a");
-    if (f == NULL) {
-        if (errno == ENOENT) {
-            /* try to create the relative tmp directory and retry */
-            if (mkdir("tmp", 0755) == 0) {
-                f = fopen("tmp/tuya_action.log", "a");
-            } else {
-                syslog(LOG_ERR, "Failed to create tmp directory: %s", strerror(errno));
-                return -1;
-            }
-        }
-    }
-
-    if (f != NULL) {
-        if (fprintf(f, "%s\n", log_string->valuestring) < 0) {
-            syslog(LOG_ERR, "Failed to write to tmp/tuya_action.log: %s", strerror(errno));
-        } else {
-            syslog(LOG_INFO, "Action executed, saved to tmp/tuya_action.log: %s", log_string->valuestring);
-        }
-        fclose(f);
-    } else {
-        syslog(LOG_ERR, "Failed to open tmp/tuya_action.log to save action: %s", strerror(errno));
-    }
+    int ret = send_on_cmd(pin, port);
+    if (ret != 0) syslog(LOG_ERR, "Failed to write to ubus");
     syslog(LOG_INFO, "message received from Tuya");
     return 0;
 }
 
-static int handle_write_log(cJSON *log_string)
+static int handle_turn_on(cJSON *pin, cJSON *port)
 {
-    if (cJSON_IsString(log_string) && (log_string->valuestring != NULL)) {
-        return write_log_action(log_string);
+    if ((cJSON_IsNumber(pin) && (pin->valueint != 0)) && 
+        (cJSON_IsString(port) && (port->valuestring != NULL)) ) {
+        return turn_on_action(pin, port);
     } else {
         syslog(LOG_ERR, "Missing or invalid log_string");
         return -1;
@@ -134,11 +115,12 @@ static int handle_action(const char* json_str)
     }
 
     cJSON *inputParams = cJSON_GetObjectItem(json, "inputParams");
-    cJSON *log_string = cJSON_GetObjectItemCaseSensitive(inputParams, "log_string");
+    cJSON *pin = cJSON_GetObjectItemCaseSensitive(inputParams, "pin");
+    cJSON *port = cJSON_GetObjectItemCaseSensitive(inputParams, "port");
     cJSON *actionCode = cJSON_GetObjectItem(json, "actionCode");
 
-    if (cJSON_IsString(actionCode) && strcmp(actionCode->valuestring, "write_log")) {
-        int result = handle_write_log(log_string);
+    if (cJSON_IsString(actionCode) && strcmp(actionCode->valuestring, "turn_on") == 0) {
+        int result = handle_turn_on(pin, port);
         cJSON_Delete(json);
         return result;
     } else {

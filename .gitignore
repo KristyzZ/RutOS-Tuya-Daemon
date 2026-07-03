@@ -8,6 +8,12 @@
 !tuya-src/
 !tuya-src/**
 
+!ubus-for-esp/
+!ubus-for-esp/**
+
+!libserialport/
+!libserialport/**
+
 !feeds/
 !feeds/vuci/
 !feeds/vuci/vuci-app-tuya-daemon-api/

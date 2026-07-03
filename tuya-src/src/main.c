@@ -58,16 +58,7 @@ int main(int argc, char** argv)
             exit_code = EXIT_FAILURE;
             goto cleanup;
         }
-        
-        ret = report_system_telemetry(&client);
-        if (ret != OPRT_OK) {
-            fprintf(stderr, "ERROR: report_system_telemetry failed: %d\n", ret);
-            exit_code = EXIT_FAILURE;
-            goto cleanup;
-        }
-        syslog(LOG_INFO, "Telemetry reported");
     }
-    
 cleanup:
     signal_info();
     tuya_mqtt_disconnect(&client);

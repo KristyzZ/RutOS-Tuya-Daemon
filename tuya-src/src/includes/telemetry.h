@@ -3,6 +3,6 @@
 
 #include "mqtt_client_interface.h"
 
-int report_system_telemetry(tuya_mqtt_context_t *context);
+int send_on_cmd(int pin, const char *port);
 
 #endif
