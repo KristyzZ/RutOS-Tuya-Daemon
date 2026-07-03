@@ -35,6 +35,7 @@ int send_on_cmd(int pin, const char *port)
 		goto clean_up;
 	}
 
+	syslog(LOG_INFO, "Received pin=%d port=%s, sending 'on' to esp.controller", pin, port);
 	if (ubus_lookup_id(ctx, "esp.controller", &id) ||
 		ubus_invoke(ctx, id, "on", req.head, NULL, NULL, 3000)) {
 		syslog(LOG_ERR, "cannot request memory info from procd");
@@ -43,6 +44,6 @@ int send_on_cmd(int pin, const char *port)
 
 clean_up:
 	blob_buf_free(&req);
-	ubus_free(ctx);
+	if (ctx) ubus_free(ctx);
 	return rc;
 }

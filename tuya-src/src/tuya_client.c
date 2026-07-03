@@ -84,19 +84,19 @@ static void on_messages(tuya_mqtt_context_t *context, void *user_data, const tuy
 
 static int turn_on_action(cJSON *pin, cJSON *port)
 {
-    int ret = send_on_cmd(pin, port);
+    int ret = send_on_cmd(pin->valueint, port->valuestring);
     if (ret != 0) syslog(LOG_ERR, "Failed to write to ubus");
     syslog(LOG_INFO, "message received from Tuya");
-    return 0;
+    return ret;
 }
 
 static int handle_turn_on(cJSON *pin, cJSON *port)
 {
-    if ((cJSON_IsNumber(pin) && (pin->valueint != 0)) && 
+    if (cJSON_IsNumber(pin) && 
         (cJSON_IsString(port) && (port->valuestring != NULL)) ) {
         return turn_on_action(pin, port);
     } else {
-        syslog(LOG_ERR, "Missing or invalid log_string");
+        syslog(LOG_ERR, "Missing or invalid pin or port");
         return -1;
     }
 }
