@@ -98,6 +98,14 @@ static int turn_off_action(cJSON *pin, cJSON *port)
     return ret;
 }
 
+static int get_method_action(cJSON *port, cJSON *pin, cJSON *model, cJSON *sensor, tuya_mqtt_context_t *context)
+{
+    int ret = send_get_cmd(pin->valueint, port->valuestring, model->valuestring, sensor->valuestring, context);
+    if (ret != 0) syslog(LOG_ERR, "Failed to write to ubus");
+    syslog(LOG_INFO, "message received from Tuya");
+    return ret;
+}
+
 static int handle_turn_on(cJSON *pin, cJSON *port)
 {
     if (cJSON_IsNumber(pin) && 
@@ -128,6 +136,19 @@ static int handle_get_devices(tuya_mqtt_context_t *context)
         return -1;
     }
     return 0;
+}
+
+static int handle_get_method(cJSON *port, cJSON *pin, cJSON *model, cJSON *sensor, tuya_mqtt_context_t *context)
+{
+    if (cJSON_IsNumber(pin) && 
+        (cJSON_IsString(port) && (port->valuestring != NULL)) &&
+        (cJSON_IsString(model) && (model->valuestring != NULL)) &&
+        (cJSON_IsString(sensor) && (sensor->valuestring != NULL)) ) {
+        return get_method_action(port, pin, model, sensor, context);
+    } else {
+        syslog(LOG_ERR, "Missing or invalid pin, port, model or sensor");
+        return -1;
+    }
 }
 
 static int handle_action(const char* json_str, tuya_mqtt_context_t *context)
@@ -171,6 +192,20 @@ static int handle_action(const char* json_str, tuya_mqtt_context_t *context)
 
     } else if (strcmp(actionCode->valuestring, "get_devices") == 0) {
         result = handle_get_devices(context);
+
+    } else if (strcmp(actionCode->valuestring, "get_method") == 0) {
+        cJSON *inputParams = cJSON_GetObjectItem(json, "inputParams");
+        cJSON *pin = cJSON_GetObjectItemCaseSensitive(inputParams, "pin");
+        cJSON *port = cJSON_GetObjectItemCaseSensitive(inputParams, "port");
+        cJSON *model = cJSON_GetObjectItemCaseSensitive(inputParams, "model");
+        cJSON *sensor = cJSON_GetObjectItemCaseSensitive(inputParams, "sensor");
+        if (!pin || !port || !model || !sensor) {
+            syslog(LOG_ERR, "Missing pin/port/model/sensor for get_method");
+            cJSON_Delete(json);
+            return -1;
+        }
+        result = handle_get_method(port, pin, model, sensor, context);
+
     } else {
         syslog(LOG_ERR, "Missing or invalid actionCode");
         result = -1;
