@@ -8,8 +8,11 @@ int tuya_client_start(tuya_mqtt_context_t *client,
     const char *deviceSecret);
 
 static int handle_action(const char* json_str);
-static int handle_write_log(cJSON *log_string);
-static int write_log_action(cJSON* log_string);
 
+static int handle_turn_on(cJSON *pin, cJSON *port);
+static int handle_turn_off(cJSON *pin, cJSON *port);
+
+static int turn_on_action(cJSON *pin, cJSON *port);
+static int turn_off_action(cJSON *pin, cJSON *port);
 
 #endif

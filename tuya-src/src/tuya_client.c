@@ -90,11 +90,30 @@ static int turn_on_action(cJSON *pin, cJSON *port)
     return ret;
 }
 
+static int turn_off_action(cJSON *pin, cJSON *port)
+{
+    int ret = send_off_cmd(pin->valueint, port->valuestring);
+    if (ret != 0) syslog(LOG_ERR, "Failed to write to ubus");
+    syslog(LOG_INFO, "message received from Tuya");
+    return ret;
+}
+
 static int handle_turn_on(cJSON *pin, cJSON *port)
 {
     if (cJSON_IsNumber(pin) && 
         (cJSON_IsString(port) && (port->valuestring != NULL)) ) {
         return turn_on_action(pin, port);
+    } else {
+        syslog(LOG_ERR, "Missing or invalid pin or port");
+        return -1;
+    }
+}
+
+static int handle_turn_off(cJSON *pin, cJSON *port)
+{
+    if (cJSON_IsNumber(pin) && 
+        (cJSON_IsString(port) && (port->valuestring != NULL)) ) {
+        return turn_off_action(pin, port);
     } else {
         syslog(LOG_ERR, "Missing or invalid pin or port");
         return -1;
@@ -121,6 +140,10 @@ static int handle_action(const char* json_str)
 
     if (cJSON_IsString(actionCode) && strcmp(actionCode->valuestring, "turn_on") == 0) {
         int result = handle_turn_on(pin, port);
+        cJSON_Delete(json);
+        return result;
+    } else if (cJSON_IsString(actionCode) && strcmp(actionCode->valuestring, "turn_off") == 0) {
+        int result = handle_turn_off(pin, port);
         cJSON_Delete(json);
         return result;
     } else {
