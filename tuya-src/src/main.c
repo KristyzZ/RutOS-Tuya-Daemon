@@ -28,9 +28,6 @@ int main(int argc, char** argv)
     int exit_code = EXIT_SUCCESS;
     int ret = OPRT_OK;
 
-    logger_init();
-    syslog(LOG_INFO, "Daemon started");
-
     AppConfig config = parse_arguments(argc, argv);
 
     if (config.daemon) {
@@ -40,6 +37,9 @@ int main(int argc, char** argv)
             return EXIT_FAILURE;
         }
     }
+
+    logger_init();
+    syslog(LOG_INFO, "Daemon started");
 
     tuya_mqtt_context_t client;
 
