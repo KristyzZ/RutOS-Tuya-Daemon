@@ -70,7 +70,7 @@ static void on_messages(tuya_mqtt_context_t *context, void *user_data, const tuy
             TY_LOGI("ACTION RECEIVED");
             TY_LOGI("DATA: %s", msg->data_string);
             
-            if (handle_action(msg->data_string) != 0){
+            if (handle_action(msg->data_string, context) != 0){
                 syslog(LOG_ERR, "Action handling failed");
             }
             break;
@@ -120,7 +120,17 @@ static int handle_turn_off(cJSON *pin, cJSON *port)
     }
 }
 
-static int handle_action(const char* json_str)
+static int handle_get_devices(tuya_mqtt_context_t *context)
+{
+    int ret = send_devices_cmd(context);
+    if (ret) {
+        syslog(LOG_ERR, "Error");
+        return -1;
+    }
+    return 0;
+}
+
+static int handle_action(const char* json_str, tuya_mqtt_context_t *context)
 {
     cJSON *json = cJSON_Parse(json_str);
 
@@ -133,23 +143,40 @@ static int handle_action(const char* json_str)
         return 1;
     }
 
-    cJSON *inputParams = cJSON_GetObjectItem(json, "inputParams");
-    cJSON *pin = cJSON_GetObjectItemCaseSensitive(inputParams, "pin");
-    cJSON *port = cJSON_GetObjectItemCaseSensitive(inputParams, "port");
     cJSON *actionCode = cJSON_GetObjectItem(json, "actionCode");
-
-    if (cJSON_IsString(actionCode) && strcmp(actionCode->valuestring, "turn_on") == 0) {
-        int result = handle_turn_on(pin, port);
-        cJSON_Delete(json);
-        return result;
-    } else if (cJSON_IsString(actionCode) && strcmp(actionCode->valuestring, "turn_off") == 0) {
-        int result = handle_turn_off(pin, port);
-        cJSON_Delete(json);
-        return result;
-    } else {
+    if (!cJSON_IsString(actionCode)) {
         syslog(LOG_ERR, "Missing or invalid actionCode");
         cJSON_Delete(json);
         return -1;
     }
+
+    int result = 0;
+
+    if (strcmp(actionCode->valuestring, "turn_on") == 0 ||
+        strcmp(actionCode->valuestring, "turn_off") == 0) {
+        
+        cJSON *inputParams = cJSON_GetObjectItem(json, "inputParams");
+        cJSON *pin = cJSON_GetObjectItemCaseSensitive(inputParams, "pin");
+        cJSON *port = cJSON_GetObjectItemCaseSensitive(inputParams, "port");
+
+        if (!pin || !port) {
+            syslog(LOG_ERR, "Missing pin/port for %s", actionCode->valuestring);
+            cJSON_Delete(json);
+            return -1;
+        }
+
+        result = (strcmp(actionCode->valuestring, "turn_on") == 0)
+            ? handle_turn_on(pin, port)
+            : handle_turn_off(pin, port);
+
+    } else if (strcmp(actionCode->valuestring, "get_devices") == 0) {
+        result = handle_get_devices(context);
+    } else {
+        syslog(LOG_ERR, "Missing or invalid actionCode");
+        result = -1;
+    }
+
+    cJSON_Delete(json);
+    return result;
 }
 
